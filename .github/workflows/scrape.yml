@@ -25,6 +25,8 @@ jobs:
 
       - name: Run scraper
         run: python scrape_asnb_nav.py
+        env:
+          ASNB_INSECURE: "1"
 
       - name: Commit data
         run: |
