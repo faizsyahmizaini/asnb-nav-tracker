@@ -1,0 +1,65 @@
+#!/usr/bin/env python3
+from __future__ import annotations
+
+import csv
+import os
+from collections import defaultdict
+from typing import Dict, List
+
+from flask import Flask, jsonify, render_template, request
+
+BASE_DIR = os.path.dirname(__file__)
+DATA_PATH = os.path.join(BASE_DIR, "data", "asnb_nav.csv")
+
+app = Flask(__name__)
+
+
+def load_nav_data() -> Dict[str, List[dict]]:
+    data: Dict[str, List[dict]] = defaultdict(list)
+    if not os.path.exists(DATA_PATH):
+        return data
+
+    with open(DATA_PATH, newline="", encoding="utf-8") as f:
+        reader = csv.DictReader(f)
+        for row in reader:
+            fund = row.get("fund")
+            date = row.get("date")
+            nav_str = row.get("nav")
+            if not fund or not date or not nav_str:
+                continue
+            try:
+                nav = float(nav_str)
+            except ValueError:
+                continue
+            data[fund].append({"date": date, "nav": nav})
+
+    for fund in data:
+        data[fund].sort(key=lambda r: r["date"])
+
+    return data
+
+
+@app.route("/")
+def index():
+    data = load_nav_data()
+    funds = sorted(data.keys())
+    return render_template("index.html", funds=funds)
+
+
+@app.route("/api/funds")
+def api_funds():
+    data = load_nav_data()
+    return jsonify(sorted(data.keys()))
+
+
+@app.route("/api/nav")
+def api_nav():
+    fund = request.args.get("fund", "")
+    data = load_nav_data()
+    if fund not in data:
+        return jsonify({"fund": fund, "series": []})
+    return jsonify({"fund": fund, "series": data[fund]})
+
+
+if __name__ == "__main__":
+    app.run(debug=True)
