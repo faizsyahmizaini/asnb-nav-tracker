@@ -35,6 +35,11 @@ body {
   color: var(--muted);
 }
 
+.note {
+  margin-top: 8px;
+  font-size: 12px;
+}
+
 .controls {
   margin: 24px 0;
   display: flex;
