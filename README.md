@@ -37,12 +37,12 @@ Your site will be at: https://<username>.github.io/<repo>/
 
 Workflow file: [.github/workflows/scrape.yml](.github/workflows/scrape.yml)
 
-It runs daily at 6:05 AM UTC and commits updated CSVs back to the repo.
+It runs daily at 4:00 AM MYT (20:00 UTC) and commits updated CSVs back to the repo.
 
 ## Schedule daily (cron)
 
-Example: run every day at 6:05 AM local time.
+Example: run every day at 4:00 AM local time.
 
 ```
-5 6 * * * /usr/bin/env python /ABS/PATH/TO/scrape_asnb_nav.py >> /ABS/PATH/TO/cron.log 2>&1
+0 4 * * * /usr/bin/env python /ABS/PATH/TO/scrape_asnb_nav.py >> /ABS/PATH/TO/cron.log 2>&1
 ```
