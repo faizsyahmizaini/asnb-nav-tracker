@@ -46,23 +46,3 @@ Example: run every day at 6:05 AM local time.
 ```
 5 6 * * * /usr/bin/env python /ABS/PATH/TO/scrape_asnb_nav.py >> /ABS/PATH/TO/cron.log 2>&1
 ```
-
-## Schedule daily (macOS launchd)
-
-Created launchd files:
-
-- [scripts/run_scraper.sh](scripts/run_scraper.sh)
-- /Users/squarebowl/Library/LaunchAgents/com.asnb.navscraper.plist
-
-Load the agent:
-
-- `launchctl load /Users/squarebowl/Library/LaunchAgents/com.asnb.navscraper.plist`
-
-Unload if needed:
-
-- `launchctl unload /Users/squarebowl/Library/LaunchAgents/com.asnb.navscraper.plist`
-
-Logs:
-
-- `logs/scraper.out.log`
-- `logs/scraper.err.log`
