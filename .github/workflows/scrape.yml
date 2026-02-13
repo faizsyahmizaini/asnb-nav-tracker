@@ -33,6 +33,7 @@ jobs:
           if git status --porcelain | grep -E 'data/asnb_nav.csv|docs/data/asnb_nav.csv'; then
             git config user.name "github-actions"
             git config user.email "github-actions@users.noreply.github.com"
+            git pull --rebase
             git add data/asnb_nav.csv docs/data/asnb_nav.csv
             git commit -m "Update ASNB NAV data"
             git push
