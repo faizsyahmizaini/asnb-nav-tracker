@@ -3,8 +3,9 @@ from __future__ import annotations
 
 import csv
 import os
-from datetime import date
+from datetime import date, datetime
 from typing import Iterable, List, Tuple
+from zoneinfo import ZoneInfo
 
 import certifi
 import requests
@@ -14,6 +15,7 @@ URL = "https://www.asnb.com.my/dpv2_thedisplay-tv_EN.php"
 DATA_DIR = os.path.join(os.path.dirname(__file__), "data")
 CSV_PATH = os.path.join(DATA_DIR, "asnb_nav.csv")
 DOCS_CSV_PATH = os.path.join(os.path.dirname(__file__), "docs", "data", "asnb_nav.csv")
+DEFAULT_TZ = "Asia/Kuala_Lumpur"
 
 
 def _find_nav_table(soup: BeautifulSoup):
@@ -88,7 +90,11 @@ def main() -> int:
     response.raise_for_status()
 
     nav_rows = parse_nav_rows(response.text)
-    today = date.today().isoformat()
+    date_override = os.getenv("ASNB_DATE")
+    if date_override:
+        today = date.fromisoformat(date_override).isoformat()
+    else:
+        today = datetime.now(ZoneInfo(DEFAULT_TZ)).date().isoformat()
 
     existing = read_existing(CSV_PATH)
     for fund, nav in nav_rows:
