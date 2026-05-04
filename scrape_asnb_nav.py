@@ -9,50 +9,37 @@ from zoneinfo import ZoneInfo
 
 import certifi
 import requests
-from bs4 import BeautifulSoup
 
-URL = "https://www.asnb.com.my/dpv2_thedisplay-tv_EN.php"
+URL = "https://www.asnb.com.my/api/daily-nav?locale=en"
 DATA_DIR = os.path.join(os.path.dirname(__file__), "data")
 CSV_PATH = os.path.join(DATA_DIR, "asnb_nav.csv")
 DOCS_CSV_PATH = os.path.join(os.path.dirname(__file__), "docs", "data", "asnb_nav.csv")
 DEFAULT_TZ = "Asia/Kuala_Lumpur"
 
 
-def _find_nav_table(soup: BeautifulSoup):
-    tables = soup.find_all("table")
-    for table in tables:
-        headers = [th.get_text(strip=True).upper() for th in table.find_all("th")]
-        if len(headers) >= 2 and "FUND" in headers[0] and "NAV" in headers[1]:
-            return table
-    return None
-
-
-def parse_nav_rows(html: str) -> List[Tuple[str, float]]:
-    soup = BeautifulSoup(html, "html.parser")
-    table = _find_nav_table(soup)
-    if table is None:
-        raise ValueError("NAV table not found in page HTML")
+def parse_nav_rows(payload: dict) -> List[Tuple[str, float]]:
+    try:
+        daily_nav = payload["data"]["dailyNav"]
+    except (TypeError, KeyError):
+        raise ValueError("Daily NAV data missing in API response")
 
     rows: List[Tuple[str, float]] = []
-    for tr in table.find_all("tr"):
-        cells = [c.get_text(" ", strip=True) for c in tr.find_all(["td", "th"])]
-        if len(cells) < 2:
-            continue
-        if cells[0].upper() == "FUND" and "NAV" in cells[1].upper():
-            continue
-
-        fund = cells[0].strip()
-        nav_str = cells[1].strip()
-        try:
-            nav = float(nav_str)
-        except ValueError:
-            continue
-
-        if fund:
-            rows.append((fund, nav))
+    for section in ("Fixed Price", "Variable Price"):
+        section_data = daily_nav.get(section, {})
+        for item in section_data.get("data", []):
+            if not isinstance(item, dict):
+                continue
+            for fund, nav_str in item.items():
+                if not fund:
+                    continue
+                try:
+                    nav = float(nav_str)
+                except (TypeError, ValueError):
+                    continue
+                rows.append((fund, nav))
 
     if not rows:
-        raise ValueError("No NAV rows parsed from table")
+        raise ValueError("No NAV rows parsed from API response")
 
     return rows
 
@@ -89,7 +76,7 @@ def main() -> int:
     response = requests.get(URL, timeout=30, verify=verify)
     response.raise_for_status()
 
-    nav_rows = parse_nav_rows(response.text)
+    nav_rows = parse_nav_rows(response.json())
     date_override = os.getenv("ASNB_DATE")
     if date_override:
         today = date.fromisoformat(date_override).isoformat()

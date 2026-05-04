@@ -1,6 +1,6 @@
 # ASNB NAV Scraper
 
-Scrapes daily NAV prices from https://www.asnb.com.my/dpv2_thedisplay-tv_EN.php and stores them in a CSV file for charting.
+Scrapes daily NAV prices from https://www.asnb.com.my/api/daily-nav?locale=en and stores them in a CSV file for charting.
 
 ## Setup
 

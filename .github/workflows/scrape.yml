@@ -2,7 +2,7 @@ name: Scrape ASNB NAV
 
 on:
   schedule:
-    - cron: "0 2 * * *" # 10:00 AM MYT (UTC+8)
+    - cron: "0 20 * * *" # 4:00 AM MYT (UTC+8)
   workflow_dispatch:
 
 permissions:
