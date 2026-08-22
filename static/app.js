@@ -262,10 +262,11 @@ function renderChart() {
   chart.data.labels = filtered.map((row) => toDisplayDate(row.date, currentDateMode));
   chart.data.datasets[0].data = filtered.map((row) => row.nav);
 
-  const fyeDates = fyeDatesInRange(currentFund, filtered[0].date, filtered[filtered.length - 1].date);
+  const displayDates = chart.data.labels;
+  const fyeDates = fyeDatesInRange(currentFund, displayDates[0], displayDates[displayDates.length - 1]);
   chart.config._fyeLines = fyeDates.map((fyeIso) => {
-    let index = filtered.findIndex((row) => subtractBusinessDays(row.date, 2) >= fyeIso);
-    if (index === -1) index = filtered.length - 1;
+    let index = displayDates.findIndex((label) => label >= fyeIso);
+    if (index === -1) index = displayDates.length - 1;
     return { index, label: `FYE ${formatShortDate(fyeIso)}` };
   });
 
