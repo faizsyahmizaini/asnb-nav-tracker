@@ -93,6 +93,7 @@ let chart = new Chart(ctx, {
       tooltip: {
         callbacks: {
           title: (items) => (items.length ? formatPretty(items[0].label) : ""),
+          label: (item) => `NAV: ${item.parsed.y.toFixed(4)}`,
         },
       },
     },
