@@ -31,6 +31,76 @@ let currentRange = "1Y";
 let currentDateMode = "publish";
 let customStartDate = "";
 let customEndDate = "";
+let currentFund = "";
+
+// Financial year-end (month, day) per fund, from ASNB's official fund
+// fact sheets / product highlights sheets.
+const FUND_FYE = {
+  ASB: [12, 31],
+  "ASB 2": [3, 31],
+  "ASB 3 Didik": [6, 30],
+  ASM: [3, 31],
+  "ASM 2 Wawasan": [8, 31],
+  "ASM 3": [9, 30],
+  "Amanah Saham Nasional": [12, 31],
+  "ASN Equity 2": [6, 30],
+  "ASN Equity 3": [3, 31],
+  "ASN Equity 5": [9, 30],
+  "ASN Equity Global": [12, 31],
+  "ASN Equity Malaysia": [6, 30],
+  "ASN Imbang 1": [11, 30],
+  "ASN Imbang 2": [3, 31],
+  "ASN Imbang 3 Global": [12, 31],
+  "ASN Sara 1": [3, 31],
+  "ASN Sara 2": [9, 30],
+  "ASN Sukuk": [6, 30],
+};
+
+function fyeDatesInRange(fund, startIso, endIso) {
+  const fye = FUND_FYE[fund];
+  if (!fye) return [];
+  const [month, day] = fye;
+  const startYear = Number(startIso.slice(0, 4)) - 1;
+  const endYear = Number(endIso.slice(0, 4)) + 1;
+  const dates = [];
+  for (let y = startYear; y <= endYear; y++) {
+    const iso = `${y}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+    if (iso >= startIso && iso <= endIso) dates.push(iso);
+  }
+  return dates;
+}
+
+const fyeLinePlugin = {
+  id: "fyeLines",
+  afterDatasetsDraw(chartInstance) {
+    const lines = chartInstance.config._fyeLines;
+    if (!lines || lines.length === 0) return;
+
+    const { ctx: c, chartArea, scales } = chartInstance;
+    const xScale = scales.x;
+
+    c.save();
+    lines.forEach(({ index, label }) => {
+      const x = xScale.getPixelForValue(index);
+      if (x < chartArea.left || x > chartArea.right) return;
+
+      c.strokeStyle = "#94a3b8";
+      c.lineWidth = 1;
+      c.setLineDash([4, 4]);
+      c.beginPath();
+      c.moveTo(x, chartArea.top);
+      c.lineTo(x, chartArea.bottom);
+      c.stroke();
+
+      c.setLineDash([]);
+      c.fillStyle = "#64748b";
+      c.font = "11px sans-serif";
+      c.textAlign = "center";
+      c.fillText(label, x, chartArea.top - 4);
+    });
+    c.restore();
+  },
+};
 
 const DATE_MODE_TEXT = {
   publish: {
@@ -103,6 +173,9 @@ let chart = new Chart(ctx, {
       x: { ticks: { maxTicksLimit: 8 } },
       y: { beginAtZero: false },
     },
+    layout: {
+      padding: { top: 16 },
+    },
     plugins: {
       legend: { display: false },
       tooltip: {
@@ -113,6 +186,7 @@ let chart = new Chart(ctx, {
       },
     },
   },
+  plugins: [fyeLinePlugin],
 });
 
 function filterByRange(series, range) {
@@ -174,6 +248,7 @@ function renderChart() {
   if (filtered.length === 0) {
     chart.data.labels = [];
     chart.data.datasets[0].data = [];
+    chart.config._fyeLines = [];
     chart.update();
     renderPL(filtered);
     return;
@@ -181,6 +256,15 @@ function renderChart() {
 
   chart.data.labels = filtered.map((row) => toDisplayDate(row.date, currentDateMode));
   chart.data.datasets[0].data = filtered.map((row) => row.nav);
+
+  const fyeDates = fyeDatesInRange(currentFund, filtered[0].date, filtered[filtered.length - 1].date);
+  chart.config._fyeLines = fyeDates.map((fyeIso) => {
+    const displayDate = toDisplayDate(fyeIso, currentDateMode);
+    let index = filtered.findIndex((row) => toDisplayDate(row.date, currentDateMode) >= displayDate);
+    if (index === -1) index = filtered.length - 1;
+    return { index, label: `FYE ${fyeIso.slice(5)}` };
+  });
+
   chart.update();
   renderPL(filtered);
 }
@@ -227,6 +311,7 @@ customApply.addEventListener("click", () => {
 });
 
 async function loadFund(fund) {
+  currentFund = fund;
   if (!fund) {
     fullSeries = [];
     renderChart();
