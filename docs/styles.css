@@ -70,7 +70,9 @@ select {
 
 .chart-canvas-wrap {
   position: relative;
-  height: 360px;
+  height: 50vh;
+  min-height: 360px;
+  max-height: 560px;
 }
 
 .range-btn {
