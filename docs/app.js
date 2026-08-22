@@ -152,12 +152,18 @@ function resetChart(message) {
   emptyState.style.display = "block";
 }
 
+// Funds no longer offered by ASNB. History is kept in the CSV but the
+// fund is hidden from the active fund list.
+const ARCHIVED_FUNDS = new Set(["ASN Equity Malaysia"]);
+
 let allData = null;
 
 loadAllData()
   .then((data) => {
     allData = data;
-    const fundNames = Array.from(data.keys()).sort();
+    const fundNames = Array.from(data.keys())
+      .filter((fund) => !ARCHIVED_FUNDS.has(fund))
+      .sort();
     populateFunds(fundNames);
   })
   .catch(() => {

@@ -11,6 +11,10 @@ from flask import Flask, jsonify, render_template, request
 BASE_DIR = os.path.dirname(__file__)
 DATA_PATH = os.path.join(BASE_DIR, "data", "asnb_nav.csv")
 
+# Funds no longer offered by ASNB. History is kept in the CSV but the
+# fund is hidden from the active fund list.
+ARCHIVED_FUNDS = {"ASN Equity Malaysia"}
+
 app = Flask(__name__)
 
 
@@ -42,14 +46,14 @@ def load_nav_data() -> Dict[str, List[dict]]:
 @app.route("/")
 def index():
     data = load_nav_data()
-    funds = sorted(data.keys())
+    funds = sorted(f for f in data if f not in ARCHIVED_FUNDS)
     return render_template("index.html", funds=funds)
 
 
 @app.route("/api/funds")
 def api_funds():
     data = load_nav_data()
-    return jsonify(sorted(data.keys()))
+    return jsonify(sorted(f for f in data if f not in ARCHIVED_FUNDS))
 
 
 @app.route("/api/nav")
