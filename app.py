@@ -18,6 +18,35 @@ ARCHIVED_FUNDS = {"ASN Equity Malaysia"}
 # Shorter display labels for the fund dropdown; the CSV/lookup key stays unchanged.
 FUND_LABELS = {"Amanah Saham Nasional": "ASN"}
 
+# Explicit dropdown order (by fund key). Funds not listed here sort
+# alphabetically by their display label after the ones listed here.
+FUND_ORDER = [
+    "ASB",
+    "ASB 2",
+    "ASB 3 Didik",
+    "ASM",
+    "ASM 2 Wawasan",
+    "ASM 3",
+    "Amanah Saham Nasional",
+    "ASN Equity 2",
+    "ASN Equity 3",
+    "ASN Equity Global",
+    "ASN Equity 5",
+    "ASN Imbang 1",
+    "ASN Imbang 2",
+    "ASN Imbang 3 Global",
+    "ASN Sara 1",
+    "ASN Sara 2",
+    "ASN Sukuk",
+]
+
+
+def fund_sort_key(fund: str) -> tuple:
+    try:
+        return (0, FUND_ORDER.index(fund))
+    except ValueError:
+        return (1, FUND_LABELS.get(fund, fund))
+
 app = Flask(__name__)
 
 
@@ -49,8 +78,8 @@ def load_nav_data() -> Dict[str, List[dict]]:
 @app.route("/")
 def index():
     data = load_nav_data()
-    funds = sorted(f for f in data if f not in ARCHIVED_FUNDS)
-    archived_funds = sorted(f for f in data if f in ARCHIVED_FUNDS)
+    funds = sorted((f for f in data if f not in ARCHIVED_FUNDS), key=fund_sort_key)
+    archived_funds = sorted((f for f in data if f in ARCHIVED_FUNDS), key=fund_sort_key)
     return render_template(
         "index.html", funds=funds, archived_funds=archived_funds, fund_labels=FUND_LABELS
     )
@@ -61,8 +90,10 @@ def api_funds():
     data = load_nav_data()
     return jsonify(
         {
-            "funds": sorted(f for f in data if f not in ARCHIVED_FUNDS),
-            "archived_funds": sorted(f for f in data if f in ARCHIVED_FUNDS),
+            "funds": sorted((f for f in data if f not in ARCHIVED_FUNDS), key=fund_sort_key),
+            "archived_funds": sorted(
+                (f for f in data if f in ARCHIVED_FUNDS), key=fund_sort_key
+            ),
         }
     )
 

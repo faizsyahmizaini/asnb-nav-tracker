@@ -171,14 +171,52 @@ const ARCHIVED_FUNDS = new Set(["ASN Equity Malaysia"]);
 // Shorter display labels for the fund dropdown; the CSV/lookup key stays unchanged.
 const FUND_LABELS = { "Amanah Saham Nasional": "ASN" };
 
+// Explicit dropdown order (by fund key). Funds not listed here sort
+// alphabetically by their display label after the ones listed here.
+const FUND_ORDER = [
+  "ASB",
+  "ASB 2",
+  "ASB 3 Didik",
+  "ASM",
+  "ASM 2 Wawasan",
+  "ASM 3",
+  "Amanah Saham Nasional",
+  "ASN Equity 2",
+  "ASN Equity 3",
+  "ASN Equity Global",
+  "ASN Equity 5",
+  "ASN Imbang 1",
+  "ASN Imbang 2",
+  "ASN Imbang 3 Global",
+  "ASN Sara 1",
+  "ASN Sara 2",
+  "ASN Sukuk",
+];
+
+function fundSortKey(fund) {
+  const idx = FUND_ORDER.indexOf(fund);
+  if (idx !== -1) return [0, idx, ""];
+  return [1, 0, FUND_LABELS[fund] || fund];
+}
+
+function sortFunds(fundNames) {
+  return [...fundNames].sort((a, b) => {
+    const ka = fundSortKey(a);
+    const kb = fundSortKey(b);
+    if (ka[0] !== kb[0]) return ka[0] - kb[0];
+    if (ka[1] !== kb[1]) return ka[1] - kb[1];
+    return ka[2].localeCompare(kb[2]);
+  });
+}
+
 let allData = null;
 
 loadAllData()
   .then((data) => {
     allData = data;
-    const allFundNames = Array.from(data.keys()).sort();
-    const fundNames = allFundNames.filter((fund) => !ARCHIVED_FUNDS.has(fund));
-    const archivedFundNames = allFundNames.filter((fund) => ARCHIVED_FUNDS.has(fund));
+    const allFundNames = Array.from(data.keys());
+    const fundNames = sortFunds(allFundNames.filter((fund) => !ARCHIVED_FUNDS.has(fund)));
+    const archivedFundNames = sortFunds(allFundNames.filter((fund) => ARCHIVED_FUNDS.has(fund)));
     populateFunds(fundNames, archivedFundNames);
   })
   .catch(() => {
