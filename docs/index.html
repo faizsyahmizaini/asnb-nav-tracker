@@ -38,6 +38,14 @@
           <button type="button" class="range-btn active" data-range="1Y">1Y</button>
           <button type="button" class="range-btn" data-range="YTD">YTD</button>
           <button type="button" class="range-btn" data-range="ALL">All</button>
+          <button type="button" class="range-btn" data-range="CUSTOM">Custom</button>
+        </div>
+        <div class="custom-range" id="customRange">
+          <label for="customStart">From</label>
+          <input type="date" id="customStart" />
+          <label for="customEnd">To</label>
+          <input type="date" id="customEnd" />
+          <button type="button" id="customApply">Apply</button>
         </div>
         <div class="chart-canvas-wrap">
           <canvas id="navChart"></canvas>

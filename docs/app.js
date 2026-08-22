@@ -6,10 +6,16 @@ const emptyState = document.getElementById("emptyState");
 const rangeControls = document.getElementById("rangeControls");
 const dateModeTabs = document.getElementById("dateModeTabs");
 const dateModeNote = document.getElementById("dateModeNote");
+const customRange = document.getElementById("customRange");
+const customStart = document.getElementById("customStart");
+const customEnd = document.getElementById("customEnd");
+const customApply = document.getElementById("customApply");
 
 let currentSeries = [];
 let currentRange = "1Y";
 let currentDateMode = "publish";
+let customStartDate = "";
+let customEndDate = "";
 
 const DATE_MODE_TEXT = {
   publish: {
@@ -44,6 +50,21 @@ function toDisplayDate(isoDate, mode) {
   return mode === "valuation" ? subtractBusinessDays(isoDate, 2) : isoDate;
 }
 
+const WEEKDAY_NAMES = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const MONTH_NAMES = [
+  "Jan", "Feb", "Mar", "Apr", "May", "Jun",
+  "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
+];
+
+function formatPretty(isoDate) {
+  const d = new Date(`${isoDate}T00:00:00`);
+  const weekday = WEEKDAY_NAMES[d.getDay()];
+  const day = d.getDate();
+  const month = MONTH_NAMES[d.getMonth()];
+  const year = d.getFullYear();
+  return `${weekday}, ${day} ${month} ${year}`;
+}
+
 const ctx = document.getElementById("navChart");
 let chart = new Chart(ctx, {
   type: "line",
@@ -69,6 +90,11 @@ let chart = new Chart(ctx, {
     },
     plugins: {
       legend: { display: false },
+      tooltip: {
+        callbacks: {
+          title: (items) => (items.length ? formatPretty(items[0].label) : ""),
+        },
+      },
     },
   },
 });
@@ -130,7 +156,18 @@ function populateFunds(fundNames, archivedFundNames) {
 }
 
 function filterByRange(series, range) {
-  if (range === "ALL" || series.length === 0) return series;
+  if (series.length === 0) return series;
+
+  if (range === "CUSTOM") {
+    if (!customStartDate && !customEndDate) return series;
+    return series.filter((row) => {
+      if (customStartDate && row.date < customStartDate) return false;
+      if (customEndDate && row.date > customEndDate) return false;
+      return true;
+    });
+  }
+
+  if (range === "ALL") return series;
 
   const lastDate = new Date(series[series.length - 1].date);
   let start;
@@ -171,6 +208,7 @@ function setRange(range) {
   [...rangeControls.querySelectorAll(".range-btn")].forEach((btn) => {
     btn.classList.toggle("active", btn.dataset.range === range);
   });
+  customRange.classList.toggle("visible", range === "CUSTOM");
   renderChart();
 }
 
@@ -184,7 +222,7 @@ function setDateMode(mode) {
   renderChart();
   if (currentSeries.length > 0) {
     const last = currentSeries[currentSeries.length - 1];
-    latestDate.textContent = toDisplayDate(last.date, currentDateMode);
+    latestDate.textContent = formatPretty(toDisplayDate(last.date, currentDateMode));
   }
 }
 
@@ -200,13 +238,19 @@ dateModeTabs.addEventListener("click", (event) => {
   setDateMode(btn.dataset.mode);
 });
 
+customApply.addEventListener("click", () => {
+  customStartDate = customStart.value;
+  customEndDate = customEnd.value;
+  renderChart();
+});
+
 function updateChart(series) {
   currentSeries = series;
   renderChart();
 
   const last = series[series.length - 1];
   latestNav.textContent = last.nav.toFixed(4);
-  latestDate.textContent = toDisplayDate(last.date, currentDateMode);
+  latestDate.textContent = formatPretty(toDisplayDate(last.date, currentDateMode));
   emptyState.style.display = "none";
 }
 

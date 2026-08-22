@@ -101,6 +101,39 @@ select {
   margin-bottom: 12px;
 }
 
+.custom-range {
+  display: none;
+  align-items: center;
+  gap: 8px;
+  justify-content: flex-end;
+  margin-bottom: 12px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.custom-range.visible {
+  display: flex;
+}
+
+.custom-range input[type="date"] {
+  padding: 6px 8px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--text);
+  font-size: 13px;
+}
+
+.custom-range button {
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--accent);
+  background: var(--accent);
+  color: #fff;
+  font-size: 13px;
+  cursor: pointer;
+}
+
 .chart-canvas-wrap {
   position: relative;
   height: 50vh;
