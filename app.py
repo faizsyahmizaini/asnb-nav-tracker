@@ -15,6 +15,9 @@ DATA_PATH = os.path.join(BASE_DIR, "data", "asnb_nav.csv")
 # fund is hidden from the active fund list.
 ARCHIVED_FUNDS = {"ASN Equity Malaysia"}
 
+# Shorter display labels for the fund dropdown; the CSV/lookup key stays unchanged.
+FUND_LABELS = {"Amanah Saham Nasional": "ASN"}
+
 app = Flask(__name__)
 
 
@@ -48,7 +51,9 @@ def index():
     data = load_nav_data()
     funds = sorted(f for f in data if f not in ARCHIVED_FUNDS)
     archived_funds = sorted(f for f in data if f in ARCHIVED_FUNDS)
-    return render_template("index.html", funds=funds, archived_funds=archived_funds)
+    return render_template(
+        "index.html", funds=funds, archived_funds=archived_funds, fund_labels=FUND_LABELS
+    )
 
 
 @app.route("/api/funds")

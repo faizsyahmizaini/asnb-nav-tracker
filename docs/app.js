@@ -75,7 +75,7 @@ function populateFunds(fundNames, archivedFundNames) {
   fundNames.forEach((fund) => {
     const opt = document.createElement("option");
     opt.value = fund;
-    opt.textContent = fund;
+    opt.textContent = FUND_LABELS[fund] || fund;
     fundSelect.appendChild(opt);
   });
 
@@ -85,7 +85,7 @@ function populateFunds(fundNames, archivedFundNames) {
     archivedFundNames.forEach((fund) => {
       const opt = document.createElement("option");
       opt.value = fund;
-      opt.textContent = fund;
+      opt.textContent = FUND_LABELS[fund] || fund;
       group.appendChild(opt);
     });
     fundSelect.appendChild(group);
@@ -167,6 +167,9 @@ function resetChart(message) {
 // Funds no longer offered by ASNB. History is kept in the CSV but the
 // fund is hidden from the active fund list.
 const ARCHIVED_FUNDS = new Set(["ASN Equity Malaysia"]);
+
+// Shorter display labels for the fund dropdown; the CSV/lookup key stays unchanged.
+const FUND_LABELS = { "Amanah Saham Nasional": "ASN" };
 
 let allData = null;
 

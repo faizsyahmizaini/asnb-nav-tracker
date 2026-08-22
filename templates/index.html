@@ -20,12 +20,12 @@
         <select id="fundSelect">
           <option value="">Select a fund</option>
           {% for fund in funds %}
-          <option value="{{ fund }}">{{ fund }}</option>
+          <option value="{{ fund }}">{{ fund_labels.get(fund, fund) }}</option>
           {% endfor %}
           {% if archived_funds %}
           <optgroup label="Archived">
             {% for fund in archived_funds %}
-            <option value="{{ fund }}">{{ fund }}</option>
+            <option value="{{ fund }}">{{ fund_labels.get(fund, fund) }}</option>
             {% endfor %}
           </optgroup>
           {% endif %}
