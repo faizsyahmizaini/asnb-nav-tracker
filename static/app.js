@@ -114,7 +114,7 @@ const DATE_MODE_TEXT = {
   },
   valuation: {
     label: "Latest Valuation Date",
-    note: "Dates shown are the trading day each NAV was valued for (2 business days before publish).",
+    note: "Dates shown are the trading day each NAV was valued for (1 business day before publish).",
   },
 };
 
@@ -137,7 +137,7 @@ function subtractBusinessDays(isoDate, count) {
 }
 
 function toDisplayDate(isoDate, mode) {
-  return mode === "valuation" ? subtractBusinessDays(isoDate, 2) : isoDate;
+  return mode === "valuation" ? subtractBusinessDays(isoDate, 1) : isoDate;
 }
 
 const WEEKDAY_NAMES = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
