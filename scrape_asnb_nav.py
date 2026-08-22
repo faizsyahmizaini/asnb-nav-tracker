@@ -16,6 +16,13 @@ CSV_PATH = os.path.join(DATA_DIR, "asnb_nav.csv")
 DOCS_CSV_PATH = os.path.join(os.path.dirname(__file__), "docs", "data", "asnb_nav.csv")
 DEFAULT_TZ = "Asia/Kuala_Lumpur"
 
+# The ASNB site revamp renamed some funds; normalize old names to the
+# current ones so old and new data land under the same fund.
+FUND_RENAME = {
+    "ASN": "Amanah Saham Nasional",
+    "ASN Imbang 3": "ASN Imbang 3 Global",
+}
+
 
 def parse_nav_rows(payload: dict) -> List[Tuple[str, float]]:
     try:
@@ -36,6 +43,7 @@ def parse_nav_rows(payload: dict) -> List[Tuple[str, float]]:
                     nav = float(nav_str)
                 except (TypeError, ValueError):
                     continue
+                fund = FUND_RENAME.get(fund, fund)
                 rows.append((fund, nav))
 
     if not rows:
