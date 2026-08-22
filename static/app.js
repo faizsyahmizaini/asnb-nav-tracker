@@ -10,6 +10,21 @@ const customRange = document.getElementById("customRange");
 const customStart = document.getElementById("customStart");
 const customEnd = document.getElementById("customEnd");
 const customApply = document.getElementById("customApply");
+const plLabel = document.getElementById("plLabel");
+const plValue = document.getElementById("plValue");
+
+const RANGE_LABELS = {
+  "1W": "1W",
+  "2W": "2W",
+  "3W": "3W",
+  "1M": "1M",
+  "3M": "3M",
+  "6M": "6M",
+  "1Y": "1Y",
+  YTD: "YTD",
+  ALL: "All",
+  CUSTOM: "Custom",
+};
 
 let fullSeries = [];
 let currentRange = "1Y";
@@ -133,6 +148,26 @@ function filterByRange(series, range) {
   return series.filter((row) => new Date(row.date) >= start);
 }
 
+function renderPL(filtered) {
+  plLabel.textContent = `Change (${RANGE_LABELS[currentRange] || currentRange})`;
+
+  if (filtered.length < 2) {
+    plValue.textContent = "—";
+    plValue.classList.remove("positive", "negative");
+    return;
+  }
+
+  const first = filtered[0].nav;
+  const last = filtered[filtered.length - 1].nav;
+  const diff = last - first;
+  const pct = (diff / first) * 100;
+  const sign = diff >= 0 ? "+" : "";
+
+  plValue.textContent = `${sign}${diff.toFixed(4)} (${sign}${pct.toFixed(2)}%)`;
+  plValue.classList.toggle("positive", diff > 0);
+  plValue.classList.toggle("negative", diff < 0);
+}
+
 function renderChart() {
   const filtered = filterByRange(fullSeries, currentRange);
 
@@ -140,12 +175,14 @@ function renderChart() {
     chart.data.labels = [];
     chart.data.datasets[0].data = [];
     chart.update();
+    renderPL(filtered);
     return;
   }
 
   chart.data.labels = filtered.map((row) => toDisplayDate(row.date, currentDateMode));
   chart.data.datasets[0].data = filtered.map((row) => row.nav);
   chart.update();
+  renderPL(filtered);
 }
 
 function setRange(range) {
@@ -195,6 +232,8 @@ async function loadFund(fund) {
     renderChart();
     latestNav.textContent = "—";
     latestDate.textContent = "—";
+    plValue.textContent = "—";
+    plValue.classList.remove("positive", "negative");
     emptyState.style.display = "block";
     return;
   }
@@ -208,6 +247,8 @@ async function loadFund(fund) {
     renderChart();
     latestNav.textContent = "—";
     latestDate.textContent = "—";
+    plValue.textContent = "—";
+    plValue.classList.remove("positive", "negative");
     emptyState.textContent = "No data yet. Run the scraper.";
     emptyState.style.display = "block";
     return;

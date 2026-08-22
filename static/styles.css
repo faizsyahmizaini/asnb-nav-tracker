@@ -198,3 +198,11 @@ select {
   font-size: 22px;
   color: var(--text);
 }
+
+.value.positive {
+  color: #16a34a;
+}
+
+.value.negative {
+  color: #dc2626;
+}
