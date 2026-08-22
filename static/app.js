@@ -56,6 +56,11 @@ const FUND_FYE = {
   "ASN Sukuk": [6, 30],
 };
 
+function formatShortDate(isoDate) {
+  const d = new Date(`${isoDate}T00:00:00`);
+  return `${d.getDate()} ${MONTH_NAMES[d.getMonth()]}`;
+}
+
 function fyeDatesInRange(fund, startIso, endIso) {
   const fye = FUND_FYE[fund];
   if (!fye) return [];
@@ -259,10 +264,9 @@ function renderChart() {
 
   const fyeDates = fyeDatesInRange(currentFund, filtered[0].date, filtered[filtered.length - 1].date);
   chart.config._fyeLines = fyeDates.map((fyeIso) => {
-    const displayDate = toDisplayDate(fyeIso, currentDateMode);
-    let index = filtered.findIndex((row) => toDisplayDate(row.date, currentDateMode) >= displayDate);
+    let index = filtered.findIndex((row) => subtractBusinessDays(row.date, 2) >= fyeIso);
     if (index === -1) index = filtered.length - 1;
-    return { index, label: `FYE ${fyeIso.slice(5)}` };
+    return { index, label: `FYE ${formatShortDate(fyeIso)}` };
   });
 
   chart.update();
