@@ -47,13 +47,19 @@ def load_nav_data() -> Dict[str, List[dict]]:
 def index():
     data = load_nav_data()
     funds = sorted(f for f in data if f not in ARCHIVED_FUNDS)
-    return render_template("index.html", funds=funds)
+    archived_funds = sorted(f for f in data if f in ARCHIVED_FUNDS)
+    return render_template("index.html", funds=funds, archived_funds=archived_funds)
 
 
 @app.route("/api/funds")
 def api_funds():
     data = load_nav_data()
-    return jsonify(sorted(f for f in data if f not in ARCHIVED_FUNDS))
+    return jsonify(
+        {
+            "funds": sorted(f for f in data if f not in ARCHIVED_FUNDS),
+            "archived_funds": sorted(f for f in data if f in ARCHIVED_FUNDS),
+        }
+    )
 
 
 @app.route("/api/nav")

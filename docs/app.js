@@ -70,7 +70,7 @@ async function loadAllData() {
   return parseCsv(text);
 }
 
-function populateFunds(fundNames) {
+function populateFunds(fundNames, archivedFundNames) {
   fundSelect.innerHTML = '<option value="">Select a fund</option>';
   fundNames.forEach((fund) => {
     const opt = document.createElement("option");
@@ -78,6 +78,18 @@ function populateFunds(fundNames) {
     opt.textContent = fund;
     fundSelect.appendChild(opt);
   });
+
+  if (archivedFundNames.length > 0) {
+    const group = document.createElement("optgroup");
+    group.label = "Archived";
+    archivedFundNames.forEach((fund) => {
+      const opt = document.createElement("option");
+      opt.value = fund;
+      opt.textContent = fund;
+      group.appendChild(opt);
+    });
+    fundSelect.appendChild(group);
+  }
 }
 
 function filterByRange(series, range) {
@@ -161,10 +173,10 @@ let allData = null;
 loadAllData()
   .then((data) => {
     allData = data;
-    const fundNames = Array.from(data.keys())
-      .filter((fund) => !ARCHIVED_FUNDS.has(fund))
-      .sort();
-    populateFunds(fundNames);
+    const allFundNames = Array.from(data.keys()).sort();
+    const fundNames = allFundNames.filter((fund) => !ARCHIVED_FUNDS.has(fund));
+    const archivedFundNames = allFundNames.filter((fund) => ARCHIVED_FUNDS.has(fund));
+    populateFunds(fundNames, archivedFundNames);
   })
   .catch(() => {
     resetChart("No data yet. Run the scraper.");
