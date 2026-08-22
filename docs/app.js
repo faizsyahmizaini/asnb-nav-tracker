@@ -86,12 +86,17 @@ function filterByRange(series, range) {
   const lastDate = new Date(series[series.length - 1].date);
   let start;
 
+  const weekMap = { "1W": 1, "2W": 2, "3W": 3 };
+  const monthMap = { "1M": 1, "3M": 3, "6M": 6, "1Y": 12 };
+
   if (range === "YTD") {
     start = new Date(lastDate.getFullYear(), 0, 1);
-  } else {
-    const months = { "1M": 1, "3M": 3, "6M": 6, "1Y": 12 }[range];
+  } else if (range in weekMap) {
     start = new Date(lastDate);
-    start.setMonth(start.getMonth() - months);
+    start.setDate(start.getDate() - weekMap[range] * 7);
+  } else {
+    start = new Date(lastDate);
+    start.setMonth(start.getMonth() - monthMap[range]);
   }
 
   return series.filter((row) => new Date(row.date) >= start);
