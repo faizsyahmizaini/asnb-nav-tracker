@@ -33,6 +33,11 @@
       </section>
 
       <section class="chart-card">
+        <div class="date-mode-tabs" id="dateModeTabs">
+          <button type="button" class="date-mode-btn active" data-mode="publish">Publish Date</button>
+          <button type="button" class="date-mode-btn" data-mode="valuation">Valuation Date</button>
+        </div>
+        <p class="date-mode-note" id="dateModeNote">Dates shown are when each NAV was published (T+2).</p>
         <div class="range-controls" id="rangeControls">
           <button type="button" class="range-btn" data-range="1W">1W</button>
           <button type="button" class="range-btn" data-range="2W">2W</button>
@@ -56,7 +61,7 @@
           <span id="latestNav" class="value">—</span>
         </div>
         <div class="stat">
-          <span class="label">Latest Date</span>
+          <span class="label" id="latestDateLabel">Latest Publish Date</span>
           <span id="latestDate" class="value">—</span>
         </div>
       </section>

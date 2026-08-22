@@ -1,11 +1,48 @@
 const fundSelect = document.getElementById("fundSelect");
 const latestNav = document.getElementById("latestNav");
 const latestDate = document.getElementById("latestDate");
+const latestDateLabel = document.getElementById("latestDateLabel");
 const emptyState = document.getElementById("emptyState");
 const rangeControls = document.getElementById("rangeControls");
+const dateModeTabs = document.getElementById("dateModeTabs");
+const dateModeNote = document.getElementById("dateModeNote");
 
 let currentSeries = [];
 let currentRange = "1Y";
+let currentDateMode = "publish";
+
+const DATE_MODE_TEXT = {
+  publish: {
+    label: "Latest Publish Date",
+    note: "Dates shown are when each NAV was published (T+2).",
+  },
+  valuation: {
+    label: "Latest Valuation Date",
+    note: "Dates shown are the trading day each NAV was valued for (2 business days before publish).",
+  },
+};
+
+function formatLocalDate(d) {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${y}-${m}-${day}`;
+}
+
+function subtractBusinessDays(isoDate, count) {
+  const d = new Date(`${isoDate}T00:00:00`);
+  let remaining = count;
+  while (remaining > 0) {
+    d.setDate(d.getDate() - 1);
+    const day = d.getDay();
+    if (day !== 0 && day !== 6) remaining--;
+  }
+  return formatLocalDate(d);
+}
+
+function toDisplayDate(isoDate, mode) {
+  return mode === "valuation" ? subtractBusinessDays(isoDate, 2) : isoDate;
+}
 
 const ctx = document.getElementById("navChart");
 let chart = new Chart(ctx, {
@@ -124,7 +161,7 @@ function renderChart() {
     return;
   }
 
-  chart.data.labels = filtered.map((row) => row.date);
+  chart.data.labels = filtered.map((row) => toDisplayDate(row.date, currentDateMode));
   chart.data.datasets[0].data = filtered.map((row) => row.nav);
   chart.update();
 }
@@ -137,10 +174,30 @@ function setRange(range) {
   renderChart();
 }
 
+function setDateMode(mode) {
+  currentDateMode = mode;
+  [...dateModeTabs.querySelectorAll(".date-mode-btn")].forEach((btn) => {
+    btn.classList.toggle("active", btn.dataset.mode === mode);
+  });
+  dateModeNote.textContent = DATE_MODE_TEXT[mode].note;
+  latestDateLabel.textContent = DATE_MODE_TEXT[mode].label;
+  renderChart();
+  if (currentSeries.length > 0) {
+    const last = currentSeries[currentSeries.length - 1];
+    latestDate.textContent = toDisplayDate(last.date, currentDateMode);
+  }
+}
+
 rangeControls.addEventListener("click", (event) => {
   const btn = event.target.closest(".range-btn");
   if (!btn) return;
   setRange(btn.dataset.range);
+});
+
+dateModeTabs.addEventListener("click", (event) => {
+  const btn = event.target.closest(".date-mode-btn");
+  if (!btn) return;
+  setDateMode(btn.dataset.mode);
 });
 
 function updateChart(series) {
@@ -149,7 +206,7 @@ function updateChart(series) {
 
   const last = series[series.length - 1];
   latestNav.textContent = last.nav.toFixed(4);
-  latestDate.textContent = last.date;
+  latestDate.textContent = toDisplayDate(last.date, currentDateMode);
   emptyState.style.display = "none";
 }
 

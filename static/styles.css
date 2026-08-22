@@ -61,6 +61,39 @@ select {
   padding: 20px;
 }
 
+.date-mode-tabs {
+  display: flex;
+  gap: 4px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 8px;
+}
+
+.date-mode-btn {
+  padding: 8px 14px;
+  border: none;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.date-mode-btn:hover {
+  color: var(--text);
+}
+
+.date-mode-btn.active {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+}
+
+.date-mode-note {
+  margin: 0 0 16px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
 .range-controls {
   display: flex;
   gap: 8px;
