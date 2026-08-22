@@ -26,6 +26,14 @@
       </section>
 
       <section class="chart-card">
+        <div class="range-controls" id="rangeControls">
+          <button type="button" class="range-btn" data-range="1M">1M</button>
+          <button type="button" class="range-btn" data-range="3M">3M</button>
+          <button type="button" class="range-btn" data-range="6M">6M</button>
+          <button type="button" class="range-btn active" data-range="1Y">1Y</button>
+          <button type="button" class="range-btn" data-range="YTD">YTD</button>
+          <button type="button" class="range-btn" data-range="ALL">All</button>
+        </div>
         <canvas id="navChart" height="120"></canvas>
         <div id="emptyState" class="empty">Select a fund to view its NAV history.</div>
       </section>

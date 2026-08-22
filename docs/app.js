@@ -2,6 +2,10 @@ const fundSelect = document.getElementById("fundSelect");
 const latestNav = document.getElementById("latestNav");
 const latestDate = document.getElementById("latestDate");
 const emptyState = document.getElementById("emptyState");
+const rangeControls = document.getElementById("rangeControls");
+
+let currentSeries = [];
+let currentRange = "1Y";
 
 const ctx = document.getElementById("navChart");
 let chart = new Chart(ctx, {
@@ -76,12 +80,55 @@ function populateFunds(fundNames) {
   });
 }
 
-function updateChart(series) {
-  const labels = series.map((row) => row.date);
-  const values = series.map((row) => row.nav);
-  chart.data.labels = labels;
-  chart.data.datasets[0].data = values;
+function filterByRange(series, range) {
+  if (range === "ALL" || series.length === 0) return series;
+
+  const lastDate = new Date(series[series.length - 1].date);
+  let start;
+
+  if (range === "YTD") {
+    start = new Date(lastDate.getFullYear(), 0, 1);
+  } else {
+    const months = { "1M": 1, "3M": 3, "6M": 6, "1Y": 12 }[range];
+    start = new Date(lastDate);
+    start.setMonth(start.getMonth() - months);
+  }
+
+  return series.filter((row) => new Date(row.date) >= start);
+}
+
+function renderChart() {
+  const filtered = filterByRange(currentSeries, currentRange);
+
+  if (filtered.length === 0) {
+    chart.data.labels = [];
+    chart.data.datasets[0].data = [];
+    chart.update();
+    return;
+  }
+
+  chart.data.labels = filtered.map((row) => row.date);
+  chart.data.datasets[0].data = filtered.map((row) => row.nav);
   chart.update();
+}
+
+function setRange(range) {
+  currentRange = range;
+  [...rangeControls.querySelectorAll(".range-btn")].forEach((btn) => {
+    btn.classList.toggle("active", btn.dataset.range === range);
+  });
+  renderChart();
+}
+
+rangeControls.addEventListener("click", (event) => {
+  const btn = event.target.closest(".range-btn");
+  if (!btn) return;
+  setRange(btn.dataset.range);
+});
+
+function updateChart(series) {
+  currentSeries = series;
+  renderChart();
 
   const last = series[series.length - 1];
   latestNav.textContent = last.nav.toFixed(4);
@@ -90,6 +137,7 @@ function updateChart(series) {
 }
 
 function resetChart(message) {
+  currentSeries = [];
   chart.data.labels = [];
   chart.data.datasets[0].data = [];
   chart.update();
