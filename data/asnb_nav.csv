@@ -4375,6 +4375,7 @@ date,fund,nav
 2026-11-29,ASN Sara 2,0.9483
 2026-11-29,ASN Sukuk,0.9986
 2026-11-29,Amanah Saham Nasional,0.6995
+<<<<<<< Updated upstream
 2026-11-30,ASB,1.0
 2026-11-30,ASB 2,1.0
 2026-11-30,ASB 3 Didik,1.0
@@ -4392,3 +4393,22 @@ date,fund,nav
 2026-11-30,ASN Sara 2,0.9453
 2026-11-30,ASN Sukuk,0.9987
 2026-11-30,Amanah Saham Nasional,0.6946
+=======
+2026-12-01,ASB,1.0
+2026-12-01,ASB 2,1.0
+2026-12-01,ASB 3 Didik,1.0
+2026-12-01,ASM,1.0
+2026-12-01,ASM 2 Wawasan,1.0
+2026-12-01,ASM 3,1.0
+2026-12-01,ASN Equity 2,0.4809
+2026-12-01,ASN Equity 3,0.9887
+2026-12-01,ASN Equity 5,1.1162
+2026-12-01,ASN Equity Global,1.2178
+2026-12-01,ASN Imbang 1,1.0608
+2026-12-01,ASN Imbang 2,0.9984
+2026-12-01,ASN Imbang 3 Global,1.1231
+2026-12-01,ASN Sara 1,1.0907
+2026-12-01,ASN Sara 2,0.9525
+2026-12-01,ASN Sukuk,0.999
+2026-12-01,Amanah Saham Nasional,0.7055
+>>>>>>> Stashed changes
