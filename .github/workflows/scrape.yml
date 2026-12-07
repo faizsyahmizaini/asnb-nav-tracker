@@ -8,6 +8,11 @@ on:
 permissions:
   contents: write
 
+# Never let two scrape runs race each other on the CSV.
+concurrency:
+  group: scrape-asnb-nav
+  cancel-in-progress: false
+
 jobs:
   scrape:
     runs-on: ubuntu-latest
@@ -23,6 +28,10 @@ jobs:
       - name: Install deps
         run: python -m pip install -r requirements.txt
 
+      - name: Sync with latest main
+        # The scraper merges into the existing CSV, so start from the newest copy.
+        run: git pull --ff-only origin main
+
       - name: Run scraper
         run: python scrape_asnb_nav.py
         env:
@@ -33,7 +42,10 @@ jobs:
           if git status --porcelain | grep -E 'data/asnb_nav.csv|docs/data/asnb_nav.csv'; then
             git config user.name "github-actions"
             git config user.email "github-actions@users.noreply.github.com"
-            git pull --rebase --autostash
+            if grep -qE '^(<<<<<<<|=======|>>>>>>>)' data/asnb_nav.csv docs/data/asnb_nav.csv; then
+              echo "Conflict markers found in CSV; refusing to commit" >&2
+              exit 1
+            fi
             git add data/asnb_nav.csv docs/data/asnb_nav.csv
             git commit -m "Update ASNB NAV data"
             git push
